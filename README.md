@@ -21,3 +21,5 @@ To change it, edit `js/config/downloadConfig.js` (GITHUB_OWNER / GITHUB_REPO), r
 - `js/ui/` nav, FAQ, tabs, colour wheel, downloads · `js/config/` site + download settings
 
 Pending (needs your input): minimum system requirements, real social preview image, site URL (`siteConfig.js`).
+
+Themes: the 10 Light Mode theme cards are defined in `js/ui/palette.js` (THEMES). Add or edit colours there.
