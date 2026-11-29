@@ -1,88 +1,58 @@
-// "Make LinkFlow Yours": 360° colour wheel, brightness, three presets. Light mode only; dark mode is fixed.
+// "Make LinkFlow Yours": Dark Mode is fixed (Obsidian Dark Glass); Light Mode has 10 theme cards.
 import { state } from '../state.js';
-import { DEFAULT_CUSTOM } from '../demos/customization.js';
 
-const KEY = 'linkflow.presets.v1';
-const hsv2hex = (h, s, v) => {
-  const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
-  return '#' + [f(5), f(3), f(1)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
-};
-const hex2hsv = (hex) => {
-  const n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
-  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return { h: (h * 60 + 360) % 360, s: mx ? d / mx : 0, v: mx };
-};
+export const THEMES = [
+  { name: 'Antigravity Frost', accent: '#2563EB', bg: '#F2F4F7', surface: '#FFFFFF', text: '#0F172A' },
+  { name: 'Obsidian Glass', accent: '#0F172A', bg: '#E2E8F0', surface: '#F8FAFC', text: '#0F172A' },
+  { name: 'Nordic Slate', accent: '#0EA5E9', bg: '#EEF2F7', surface: '#DFE6EF', text: '#0F172A' },
+  { name: 'Warm Sand', accent: '#D4854A', bg: '#F6E9DF', surface: '#E8D9CC', text: '#3B2414' },
+  { name: 'Cyberpunk Neon', accent: '#EC4899', bg: '#EDE9FE', surface: '#F5F3FF', text: '#2E1065' },
+  { name: 'Emerald Matrix', accent: '#10B981', bg: '#ECFDF5', surface: '#CFF7E1', text: '#064E3B' },
+  { name: 'Crimson Velocity', accent: '#DC2626', bg: '#FEF2F2', surface: '#FDDEDD', text: '#7F1D1D' },
+  { name: 'Royal Amethyst', accent: '#7C3AED', bg: '#F5F3FF', surface: '#EDE9FE', text: '#3B0764' },
+  { name: 'Oceanic Depth', accent: '#0284C7', bg: '#F0F9FF', surface: '#DFF1FD', text: '#0C4A6E' },
+  { name: 'Sakura Blossom', accent: '#DB2777', bg: '#FDF2F8', surface: '#FBE4EF', text: '#831843' },
+];
+const KEY = 'linkflow.theme.v2';
 
 export function initPalette() {
   const root = document.getElementById('personalize'); if (!root) return;
-  const cv = root.querySelector('#wheel'), ctx = cv.getContext('2d'), val = root.querySelector('#bright');
-  const chips = [...root.querySelectorAll('[data-el]')], slots = [...root.querySelectorAll('[data-slot]')];
-  const modeBtns = [...root.querySelectorAll('[data-theme-mode]')], hexOut = root.querySelector('#hexout');
-  let el = 'accent', hsv = hex2hsv(state.custom.accent), active = 0, presets = [null, null, null], drag = false, size = 0;
-  try { const p = JSON.parse(localStorage.getItem(KEY) || 'null'); if (Array.isArray(p) && p.length === 3) presets = p; } catch (e) { /* storage unavailable */ }
-  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(presets)); } catch (e) { /* ignore */ } };
+  const grid = root.querySelector('#theme-grid'), title = root.querySelector('#banner-title'), sub = root.querySelector('#banner-sub');
+  const modeBtns = [...root.querySelectorAll('[data-theme-mode]')];
+  let idx = 0, touched = false;
+  try { const v = parseInt(localStorage.getItem(KEY), 10); if (v >= 0 && v < THEMES.length) { idx = v; touched = true; } } catch (e) { /* storage unavailable */ }
 
-  function drawWheel() {
-    const dpr = Math.min(devicePixelRatio || 1, 2), css = cv.clientWidth || 220; size = Math.round(css * dpr);
-    if (cv.width !== size) { cv.width = size; cv.height = size; }
-    const img = ctx.createImageData(size, size), R = size / 2, v = hsv.v;
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-      const dx = x + 0.5 - R, dy = y + 0.5 - R, d = Math.hypot(dx, dy), i = (y * size + x) * 4;
-      if (d > R) continue;
-      const h = ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, s = Math.min(1, d / (R - 1));
-      const c = hsv2hex(h, s, v), n = parseInt(c.slice(1), 16);
-      img.data[i] = n >> 16; img.data[i + 1] = (n >> 8) & 255; img.data[i + 2] = n & 255; img.data[i + 3] = d > R - 1.5 ? 255 * (R - d) / 1.5 : 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    const a = (hsv.h * Math.PI) / 180, r = hsv.s * (R - 1), mx = R + Math.cos(a) * r, my = R + Math.sin(a) * r;
-    ctx.lineWidth = 3 * dpr; ctx.strokeStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6 * dpr;
-    ctx.beginPath(); ctx.arc(mx, my, 9 * dpr, 0, 7); ctx.stroke(); ctx.shadowBlur = 0;
-    ctx.fillStyle = hsv2hex(hsv.h, hsv.s, hsv.v); ctx.beginPath(); ctx.arc(mx, my, 6.5 * dpr, 0, 7); ctx.fill();
-  }
-  const frameDraw = (() => { let q = 0; return () => { if (!q) q = requestAnimationFrame(() => { q = 0; drawWheel(); }); }; })();
-
-  function paintUI() {
-    chips.forEach((c) => { const on = c.dataset.el === el; c.setAttribute('aria-pressed', String(on)); c.style.setProperty('--sw', state.custom[c.dataset.el]); });
-    hexOut.textContent = state.custom[el]; val.value = Math.round(hsv.v * 100);
-    slots.forEach((s, i) => { const p = presets[i]; s.setAttribute('aria-pressed', String(i === active)); s.classList.toggle('empty', !p); s.style.setProperty('--sw', p ? p.accent : 'transparent'); s.querySelector('small').textContent = p ? 'Saved' : 'Empty'; });
-    const dark = state.dark; root.classList.toggle('is-dark', dark);
-    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.themeMode === 'dark') === dark)));
-    root.querySelectorAll('.pal-lock input, .pal-lock button').forEach((x) => { x.disabled = dark; });
-  }
-  function setFromHsv() { state.custom = { ...state.custom, [el]: hsv2hex(hsv.h, hsv.s, hsv.v) }; paintUI(); frameDraw(); }
-  function pick(e) {
-    const r = cv.getBoundingClientRect(), R = r.width / 2, dx = e.clientX - r.left - R, dy = e.clientY - r.top - R;
-    hsv = { h: ((Math.atan2(dy, dx) * 180) / Math.PI + 360) % 360, s: Math.min(1, Math.hypot(dx, dy) / (R - 1)), v: hsv.v }; setFromHsv();
-  }
-  cv.addEventListener('pointerdown', (e) => { if (state.dark) return; drag = true; cv.setPointerCapture(e.pointerId); pick(e); });
-  cv.addEventListener('pointermove', (e) => { if (drag) pick(e); });
-  cv.addEventListener('pointerup', () => { drag = false; }); cv.addEventListener('pointercancel', () => { drag = false; });
-  cv.addEventListener('keydown', (e) => {
-    const d = { ArrowRight: [6, 0], ArrowLeft: [-6, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05] }[e.key]; if (!d || state.dark) return;
-    e.preventDefault(); hsv = { h: (hsv.h + d[0] + 360) % 360, s: Math.max(0, Math.min(1, hsv.s + d[1])), v: hsv.v }; setFromHsv();
+  const cards = THEMES.map((t, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tc'; b.setAttribute('role', 'radio');
+    b.style.cssText = `--t-bg:${t.bg};--t-surf:${t.surface};--t-acc:${t.accent};--t-tx:${t.text}`;
+    b.innerHTML = '<div class="tc-prev" aria-hidden="true"><i></i><i>Aa</i></div><span></span>'; b.lastChild.textContent = `${i + 1}. ${t.name}`;
+    b.addEventListener('click', () => { touched = true; state.dark = false; apply(i, true); });
+    grid.appendChild(b); return b;
   });
-  val.addEventListener('input', () => { hsv = { ...hsv, v: Math.max(0.2, val.value / 100) }; setFromHsv(); });
-  chips.forEach((c) => c.addEventListener('click', () => { el = c.dataset.el; hsv = hex2hsv(state.custom[el]); paintUI(); frameDraw(); }));
-  modeBtns.forEach((b) => b.addEventListener('click', () => { state.dark = b.dataset.themeMode === 'dark'; paintUI(); }));
-  slots.forEach((s, i) => s.addEventListener('click', () => {
-    active = i; if (presets[i]) { state.custom = { ...presets[i] }; hsv = hex2hsv(state.custom[el]); } paintUI(); frameDraw();
-  }));
-  root.querySelector('#save-preset').addEventListener('click', () => { presets[active] = { ...state.custom }; persist(); paintUI(); });
-  root.querySelector('#reset-preset').addEventListener('click', () => { presets[active] = null; persist(); state.custom = { ...DEFAULT_CUSTOM }; hsv = hex2hsv(state.custom[el]); paintUI(); frameDraw(); });
 
-  // Gentle self-playing demo until the visitor touches the wheel.
-  let touched = false, t0 = performance.now();
-  root.addEventListener('pointerdown', () => { touched = true; }, { once: true });
-  root.addEventListener('keydown', () => { touched = true; }, { once: true });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let io; const loop = () => {
-    if (touched || state.dark || reduce) return;
-    const t = (performance.now() - t0) / 1000; el = 'accent';
-    hsv = { h: (190 + t * 28) % 360, s: 0.78, v: 0.88 }; state.custom = { ...state.custom, accent: hsv2hex(hsv.h, hsv.s, hsv.v) }; paintUI(); frameDraw();
-    requestAnimationFrame(loop);
-  };
-  if ('IntersectionObserver' in window && !reduce) { io = new IntersectionObserver((es) => { if (es[0].isIntersecting && !touched) { t0 = performance.now(); loop(); } }, { threshold: 0.4 }); io.observe(root); }
-  addEventListener('resize', frameDraw, { passive: true });
-  paintUI(); drawWheel();
+  function apply(i, save) {
+    idx = i; const t = THEMES[i]; state.custom = { accent: t.accent, bg: t.bg, surface: t.surface, text: t.text, name: t.name };
+    if (save) { try { localStorage.setItem(KEY, String(i)); } catch (e) { /* ignore */ } }
+    paint();
+  }
+  function paint() {
+    const dark = state.dark, t = THEMES[idx];
+    cards.forEach((c, i) => c.setAttribute('aria-checked', String(!dark && i === idx)));
+    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.themeMode === 'dark') === dark)));
+    title.textContent = dark ? 'Obsidian Dark Glass Active' : `${t.name} Active`;
+    sub.textContent = dark ? 'Tap the sun or any theme card to switch to Light Mode.' : 'Light Mode. Pick any card to change the theme, or switch back to Dark Mode.';
+    root.classList.toggle('is-dark', dark);
+  }
+  modeBtns.forEach((b) => b.addEventListener('click', () => { touched = true; state.dark = b.dataset.themeMode === 'dark'; paint(); }));
+
+  // Self-playing preview until the visitor interacts: cycles the themes while the section is on screen.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; let timer = 0;
+  const stop = () => { clearInterval(timer); timer = 0; };
+  if ('IntersectionObserver' in window && !reduce) {
+    new IntersectionObserver((es) => {
+      if (es[0].isIntersecting && !touched && !timer) timer = setInterval(() => { if (touched || state.dark) return stop(); apply((idx + 1) % THEMES.length, false); }, 2400);
+      else if (!es[0].isIntersecting) stop();
+    }, { threshold: 0.4 }).observe(root);
+  }
+  apply(idx, false);
 }

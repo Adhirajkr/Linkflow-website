@@ -287,34 +287,15 @@
         <div class="copy reveal">
           <span class="eyebrow"><i data-i="palette"></i>Personalize LinkFlow</span>
           <h3>Make LinkFlow Yours.</h3>
-          <p class="lead">LinkFlow has two themes. Pick a colour on the wheel and watch the apps change instantly. Try it below.</p>
+          <p class="lead">LinkFlow has two modes. Dark Mode keeps its Obsidian Dark Glass look. In Light Mode, pick your favourite of 10 theme cards and watch the apps change instantly. Try it below.</p>
           <div class="pal" id="personalize">
-            <div class="seg" role="group" aria-label="Theme">
-              <button type="button" data-theme-mode="dark" aria-pressed="false">Dark Mode · fixed</button>
-              <button type="button" data-theme-mode="light" aria-pressed="true">Light Mode · customizable</button>
+            <div class="seg" role="group" aria-label="Mode">
+              <button type="button" data-theme-mode="dark" aria-pressed="false"><i data-i="moon"></i>Dark Mode</button>
+              <button type="button" data-theme-mode="light" aria-pressed="true"><i data-i="sun"></i>Light Mode</button>
             </div>
-            <div class="pal-grid pal-lock">
-              <canvas id="wheel" tabindex="0" role="img" aria-label="360 degree colour wheel. Use arrow keys to change hue and saturation."></canvas>
-              <div>
-                <div class="chips" role="group" aria-label="Interface element">
-                  <button type="button" class="chip" data-el="accent">Accent</button>
-                  <button type="button" class="chip" data-el="bg">Background</button>
-                  <button type="button" class="chip" data-el="surface">Cards</button>
-                  <button type="button" class="chip" data-el="text">Text</button>
-                </div>
-                <div class="bright"><label for="bright"><span>Brightness</span><span id="hexout">#16B8D0</span></label><input type="range" id="bright" min="20" max="100" value="80"></div>
-              </div>
-            </div>
-            <div class="slots pal-lock" role="group" aria-label="Colour presets">
-              <button type="button" class="slot" data-slot="0" aria-pressed="true">Preset 1<small>Empty</small></button>
-              <button type="button" class="slot" data-slot="1" aria-pressed="false">Preset 2<small>Empty</small></button>
-              <button type="button" class="slot" data-slot="2" aria-pressed="false">Preset 3<small>Empty</small></button>
-            </div>
-            <div class="pal-actions pal-lock">
-              <button type="button" class="btn sm primary" id="save-preset">Save to preset</button>
-              <button type="button" class="btn sm" id="reset-preset">Reset preset</button>
-            </div>
-            <p class="pal-note">Custom colours apply to Light Mode. Dark Mode maintains its original high-contrast appearance. Save up to three presets and switch between them any time.</p>
+            <div class="theme-banner" aria-live="polite"><b id="banner-title">Antigravity Frost Active</b><span id="banner-sub">Pick any theme card to restyle LinkFlow.</span></div>
+            <div class="theme-grid" id="theme-grid" role="group" aria-label="Light Mode themes"></div>
+            <p class="pal-note">Theme cards apply to Light Mode. Dark Mode maintains its original high-contrast Obsidian Dark Glass appearance.</p>
           </div>
           <div class="tags" style="margin-top:1.2rem"><span class="pill ok">Available</span></div>
         </div>
@@ -371,7 +352,7 @@
         <div class="support-row"><i data-i="camera"></i><div><b>Phone camera sharing</b><span class="d">Use the phone as a camera source on Windows</span></div><span class="pill ok">Available</span></div>
         <div class="support-row"><i data-i="screen"></i><div><b>Screen sharing</b><span class="d">Phone to PC, PC to phone, phone as second screen</span></div><span class="pill ok">Available</span></div>
         <div class="support-row"><i data-i="pad"></i><div><b>Phone as trackpad</b><span class="d">Cursor, click and scroll from your phone</span></div><span class="pill ok">Available</span></div>
-        <div class="support-row"><i data-i="palette"></i><div><b>Personalization</b><span class="d">Custom colours and three presets in Light Mode</span></div><span class="pill ok">Available</span></div>
+        <div class="support-row"><i data-i="palette"></i><div><b>Personalization</b><span class="d">10 theme cards in Light Mode; Dark Mode stays fixed</span></div><span class="pill ok">Available</span></div>
         <div class="support-row"><i data-i="gamepad"></i><div><b>Controller</b><span class="d">Virtual controller with haptics, gyro and eight layouts</span></div><span class="pill ok">Available</span></div>
         <div class="support-row"><i data-i="type"></i><div><b>Autotype</b><span class="d">Type your text into any PC window, controlled from your phone</span></div><span class="pill ok">Available</span></div>
         <div class="support-row"><i data-i="audio"></i><div><b>Audio routing</b><span class="d">Phone as speaker and PC as speaker</span></div><span class="pill ok">Available</span></div>
@@ -444,7 +425,7 @@
         <div class="faq-item reveal"><button class="faq-q" aria-expanded="false" aria-controls="a10" id="q10">Are audio and microphone routing available?<i data-i="chevron"></i></button><div class="faq-a" id="a10" role="region" aria-labelledby="q10"><div><p>Partly. Phone as speaker and PC as speaker are available. Phone as microphone is still in development and isn't available yet.</p></div></div></div>
         <div class="faq-item reveal"><button class="faq-q" aria-expanded="false" aria-controls="a13" id="q13">Can I use my phone as a game controller?<i data-i="chevron"></i></button><div class="faq-a" id="a13" role="region" aria-labelledby="q13"><div><p>Yes. The Controller feature turns your phone into a virtual controller with haptic feedback and gyro. It has presets for Xbox, PS5, racing, FPS, fighting games, keyboard and mouse, and media, plus a customise option for your own layout.</p></div></div></div>
         <div class="faq-item reveal"><button class="faq-q" aria-expanded="false" aria-controls="a14" id="q14">What is Autotype?<i data-i="chevron"></i></button><div class="faq-a" id="a14" role="region" aria-labelledby="q14"><div><p>Autotype gives you a space to write text and then types it automatically into whichever window you choose on your PC. You can start, pause and stop it from your phone.</p></div></div></div>
-        <div class="faq-item reveal"><button class="faq-q" aria-expanded="false" aria-controls="a11" id="q11">Can I customize the appearance?<i data-i="chevron"></i></button><div class="faq-a" id="a11" role="region" aria-labelledby="q11"><div><p>Yes, in Light Mode. You can choose colours with a 360-degree colour wheel, adjust brightness, preview changes live and save up to three presets. Dark Mode keeps its original high-contrast appearance and can't be customized.</p></div></div></div>
+        <div class="faq-item reveal"><button class="faq-q" aria-expanded="false" aria-controls="a11" id="q11">Can I customize the appearance?<i data-i="chevron"></i></button><div class="faq-a" id="a11" role="region" aria-labelledby="q11"><div><p>Yes. In Light Mode you can pick your favourite of 10 theme cards (Antigravity Frost, Obsidian Glass, Nordic Slate, Warm Sand, Cyberpunk Neon, Emerald Matrix, Crimson Velocity, Royal Amethyst, Oceanic Depth and Sakura Blossom). Dark Mode keeps its original Obsidian Dark Glass appearance and can't be changed.</p></div></div></div>
         <div class="faq-item reveal"><button class="faq-q" aria-expanded="false" aria-controls="a12" id="q12">Where can I download LinkFlow?<i data-i="chevron"></i></button><div class="faq-a" id="a12" role="region" aria-labelledby="q12"><div><p>Use the Download button in the Download section. It opens the LinkFlow project on GitHub, where the Windows and Android downloads are published.</p></div></div></div>
       </div>
     </div>
